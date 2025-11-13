@@ -1,25 +1,12 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+
 package com.example.userdirectory.ui
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.CenterAlignedTopAppBar
-import androidx.compose.material3.Divider
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
@@ -28,24 +15,31 @@ import com.example.userdirectory.data.local.UserEntity
 @Composable
 fun UserDirectoryScreen(vm: UserViewModel) {
     val list by vm.users.collectAsState()
+    val refreshState by vm.refreshState.collectAsState()
+
     Scaffold(
         topBar = { CenterAlignedTopAppBar(title = { Text("User Directory") }) }
     ) { padding ->
         Column(Modifier.padding(padding)) {
+
+            if (refreshState is RefreshState.Error) {
+                OfflineMessage()
+            }
+
             SearchBar(vm::onQueryChange)
             UserList(list)
         }
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SearchBar(onQueryChanged: (String) -> Unit) {
-    var text = remember { mutableStateOf(TextFieldValue("")) }
+    var text by remember { mutableStateOf(TextFieldValue("")) }
+
     TextField(
-        value = text.value,
+        value = text,
         onValueChange = {
-            text.value = it
+            text = it
             onQueryChanged(it.text)
         },
         modifier = Modifier
@@ -75,4 +69,16 @@ fun UserRow(user: UserEntity) {
         Text(user.email)
         Text(user.phone)
     }
+}
+
+@Composable
+fun OfflineMessage() {
+    Text(
+        text = "⚠️ Offline Mode: Showing cached data",
+        color = MaterialTheme.colorScheme.error,
+        style = MaterialTheme.typography.bodyMedium,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(12.dp)
+    )
 }

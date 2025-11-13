@@ -18,9 +18,7 @@ class UserRepository(
         if (q.isBlank()) userDao.getAllUsers() else userDao.searchUsers(q)
 
     suspend fun refresh() = withContext(ioDispatcher) {
-        runCatching {
-            val remote = RetrofitInstance.api.getUsers()
-            userDao.insertAll(remote.map { it.toEntity() })
-        }
+        val remote = RetrofitInstance.api.getUsers()
+        userDao.insertAll(remote.map { it.toEntity() })
     }
 }
